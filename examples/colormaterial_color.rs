@@ -48,7 +48,7 @@ fn setup(
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<ColorMaterial>>,
 ) -> Result<(), BevyError> {
-    commands.spawn(Camera2d::default());
+    commands.spawn(Camera2d);
 
     let size = 80.;
 

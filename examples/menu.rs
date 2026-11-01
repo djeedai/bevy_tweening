@@ -1,6 +1,8 @@
 use std::time::Duration;
 
-use bevy::{color::palettes::css::*, prelude::*};
+use bevy::{
+    color::palettes::css::*, picking::hover::Hovered, prelude::*, ui::Pressed, ui_widgets::Button,
+};
 use bevy_inspector_egui::{bevy_egui::EguiPlugin, quick::WorldInspectorPlugin};
 use bevy_tweening::{lens::*, *};
 
@@ -192,73 +194,73 @@ enum ButtonLabel {
     Quit,
 }
 
+#[allow(clippy::type_complexity)]
 fn interaction(
     mut commands: Commands,
     mut interaction_query: Query<
         (
             &UiTransform,
-            &Interaction,
+            &Hovered,
+            Has<Pressed>,
             &mut BackgroundColor,
             &ButtonLabel,
             &HoverAnim,
         ),
-        Changed<Interaction>,
+        Or<(Changed<Hovered>, Changed<Pressed>)>,
     >,
 ) {
-    for (transform, interaction, mut color, button_label, hover_anim) in &mut interaction_query {
+    for (transform, hovered, has_pressed, mut color, button_label, hover_anim) in
+        &mut interaction_query
+    {
         let anim_entity = hover_anim.0;
 
-        match *interaction {
-            Interaction::Pressed => {
-                *color = CLICK_COLOR.into();
+        if has_pressed {
+            *color = CLICK_COLOR.into();
 
-                match button_label {
-                    ButtonLabel::Continue => {
-                        println!("Continue clicked");
-                    }
-                    ButtonLabel::NewGame => {
-                        println!("NewGame clicked");
-                    }
-                    ButtonLabel::Settings => {
-                        println!("Settings clicked");
-                    }
-                    ButtonLabel::Quit => {
-                        println!("Quit clicked");
-                    }
+            match button_label {
+                ButtonLabel::Continue => {
+                    println!("Continue clicked");
+                }
+                ButtonLabel::NewGame => {
+                    println!("NewGame clicked");
+                }
+                ButtonLabel::Settings => {
+                    println!("Settings clicked");
+                }
+                ButtonLabel::Quit => {
+                    println!("Quit clicked");
                 }
             }
-            Interaction::Hovered => {
-                *color = HOVER_COLOR.into();
-                let tween = Tween::new(
-                    EaseFunction::QuadraticIn,
-                    Duration::from_millis(200),
-                    UiTransformScaleLens {
-                        start: transform.scale,
-                        end: Vec2::splat(1.1),
-                    },
-                );
+        } else if hovered.get() {
+            *color = HOVER_COLOR.into();
+            let tween = Tween::new(
+                EaseFunction::QuadraticIn,
+                Duration::from_millis(200),
+                UiTransformScaleLens {
+                    start: transform.scale,
+                    end: Vec2::splat(1.1),
+                },
+            );
 
-                // Set the animation by overwriting the TweenAnim component. This way we don't
-                // need to check if the previous animation was finished or not (and therefore if
-                // the TweenAnim component was deleted or not).
-                commands.entity(anim_entity).insert(TweenAnim::new(tween));
-            }
-            Interaction::None => {
-                *color = NORMAL_COLOR.into();
-                let tween = Tween::new(
-                    EaseFunction::QuadraticIn,
-                    Duration::from_millis(200),
-                    UiTransformScaleLens {
-                        start: transform.scale,
-                        end: Vec2::ONE,
-                    },
-                );
+            // Set the animation by overwriting the TweenAnim component. This way we don't
+            // need to check if the previous animation was finished or not (and therefore if
+            // the TweenAnim component was deleted or not).
+            commands.entity(anim_entity).insert(TweenAnim::new(tween));
+        } else {
+            *color = NORMAL_COLOR.into();
+            let tween = Tween::new(
+                EaseFunction::QuadraticIn,
+                Duration::from_millis(200),
+                UiTransformScaleLens {
+                    start: transform.scale,
+                    end: Vec2::ONE,
+                },
+            );
 
-                // Set the animation by overwriting the TweenAnim component. This way we don't
-                // need to check if the previous animation was finished or not (and therefore if
-                // the TweenAnim component was deleted or not).
-                commands.entity(anim_entity).insert(TweenAnim::new(tween));
-            }
+            // Set the animation by overwriting the TweenAnim component. This way we don't
+            // need to check if the previous animation was finished or not (and therefore if
+            // the TweenAnim component was deleted or not).
+            commands.entity(anim_entity).insert(TweenAnim::new(tween));
         }
     }
 }

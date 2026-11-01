@@ -39,7 +39,7 @@ struct BlueAnimMarker;
 struct ProgressValue;
 
 fn setup(mut commands: Commands, asset_server: Res<AssetServer>) -> Result<()> {
-    commands.spawn(Camera2d::default());
+    commands.spawn(Camera2d);
 
     let font = asset_server.load("fonts/FiraMono-Regular.ttf");
     let text_font = TextFont {
@@ -68,12 +68,12 @@ fn setup(mut commands: Commands, asset_server: Res<AssetServer>) -> Result<()> {
             children.spawn((
                 TextSpan::new("progress: "),
                 text_font.clone(),
-                text_color_red.clone(),
+                text_color_red,
             ));
             children.spawn((
                 TextSpan::new("0%"),
                 text_font.clone(),
-                text_color_red.clone(),
+                text_color_red,
                 ProgressValue,
             ));
         });
@@ -93,12 +93,12 @@ fn setup(mut commands: Commands, asset_server: Res<AssetServer>) -> Result<()> {
             children.spawn((
                 TextSpan::new("progress: "),
                 text_font.clone(),
-                text_color_blue.clone(),
+                text_color_blue,
             ));
             children.spawn((
                 TextSpan::new("0%"),
                 text_font.clone(),
-                text_color_blue.clone(),
+                text_color_blue,
                 ProgressValue,
             ));
         });

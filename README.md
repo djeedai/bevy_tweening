@@ -5,7 +5,7 @@
 [![Crate](https://img.shields.io/crates/v/bevy_tweening.svg)](https://crates.io/crates/bevy_tweening)
 [![Build Status](https://github.com/djeedai/bevy_tweening/actions/workflows/ci.yaml/badge.svg)](https://github.com/djeedai/bevy_tweening/actions/workflows/ci.yaml)
 [![Coverage Status](https://coveralls.io/repos/github/djeedai/bevy_tweening/badge.svg?branch=main&kill_cache=1)](https://coveralls.io/github/djeedai/bevy_tweening?branch=main)
-[![Bevy tracking](https://img.shields.io/badge/Bevy%20tracking-v0.19-lightblue)](https://github.com/bevyengine/bevy/blob/main/docs/plugins_guidelines.md#main-branch-tracking)
+[![Bevy tracking](https://img.shields.io/badge/Bevy%20tracking-v0.20-lightblue)](https://github.com/bevyengine/bevy/blob/main/docs/plugins_guidelines.md#main-branch-tracking)
 
 Tweening animation plugin for the Bevy game engine.
 
@@ -24,16 +24,16 @@ Add to `Cargo.toml`:
 
 ```toml
 [dependencies]
-bevy_tweening = "0.16"
+bevy_tweening = "0.17"
 ```
 
 This crate supports the following features:
 
 | Feature | Default | Description |
-|---|---|---|
+| --- | --- | --- |
 | `bevy_sprite` | Yes | Includes built-in lenses for some `Sprite`-related components. |
-| `bevy_ui`     | Yes | Includes built-in lenses for some UI-related components. |
-| `bevy_text`   | Yes | Includes built-in lenses for some `Text`-related components. |
+| `bevy_ui` | Yes | Includes built-in lenses for some UI-related components. |
+| `bevy_text` | Yes | Includes built-in lenses for some `Text`-related components. |
 
 ### System setup
 
@@ -132,19 +132,19 @@ A small number of predefined lenses are available for the most common use cases,
 The naming scheme for predefined lenses is `"<TargetName><FieldName>Lens"`, where `<TargetName>` is the name of the target Bevy component or asset type which is queried by the internal animation system to be modified, and `<FieldName>` is the field which is mutated in place by the lens. All predefined lenses modify a single field. Custom lenses can be written which modify multiple fields at once.
 
 | Target | Animated Field | Lens | Feature |
-|---|---|---|---|
-| [`Transform`](https://docs.rs/bevy/0.19/bevy/transform/components/struct.Transform.html) | [`translation`](https://docs.rs/bevy/0.19/bevy/transform/components/struct.Transform.html#structfield.translation)     | [`TransformPositionLens`](https://docs.rs/bevy_tweening/5e3d0c9ad4fe908afeef0656c7e55c67632c8c60/bevy_tweening/lens/struct.TransformPositionLens.html)     | (builtin) |
-|                                                                                            | [`rotation`](https://docs.rs/bevy/0.19/bevy/transform/components/struct.Transform.html#structfield.rotation) (`Quat`)¹ | [`TransformRotationLens`](https://docs.rs/bevy_tweening/5e3d0c9ad4fe908afeef0656c7e55c67632c8c60/bevy_tweening/lens/struct.TransformRotationLens.html)     | (builtin) |
-|                                                                                            | [`rotation`](https://docs.rs/bevy/0.19/bevy/transform/components/struct.Transform.html#structfield.rotation) (angle)²  | [`TransformRotateXLens`](https://docs.rs/bevy_tweening/5e3d0c9ad4fe908afeef0656c7e55c67632c8c60/bevy_tweening/lens/struct.TransformRotateXLens.html)       | (builtin) |
-|                                                                                            | [`rotation`](https://docs.rs/bevy/0.19/bevy/transform/components/struct.Transform.html#structfield.rotation) (angle)²  | [`TransformRotateYLens`](https://docs.rs/bevy_tweening/5e3d0c9ad4fe908afeef0656c7e55c67632c8c60/bevy_tweening/lens/struct.TransformRotateYLens.html)       | (builtin) |
-|                                                                                            | [`rotation`](https://docs.rs/bevy/0.19/bevy/transform/components/struct.Transform.html#structfield.rotation) (angle)²  | [`TransformRotateZLens`](https://docs.rs/bevy_tweening/5e3d0c9ad4fe908afeef0656c7e55c67632c8c60/bevy_tweening/lens/struct.TransformRotateZLens.html)       | (builtin) |
-|                                                                                            | [`rotation`](https://docs.rs/bevy/0.19/bevy/transform/components/struct.Transform.html#structfield.rotation) (angle)²  | [`TransformRotateAxisLens`](https://docs.rs/bevy_tweening/5e3d0c9ad4fe908afeef0656c7e55c67632c8c60/bevy_tweening/lens/struct.TransformRotateAxisLens.html) | (builtin) |
-|                                                                                            | [`scale`](https://docs.rs/bevy/0.19/bevy/transform/components/struct.Transform.html#structfield.scale)                 | [`TransformScaleLens`](https://docs.rs/bevy_tweening/5e3d0c9ad4fe908afeef0656c7e55c67632c8c60/bevy_tweening/lens/struct.TransformScaleLens.html)           | (builtin) |
-| [`Sprite`](https://docs.rs/bevy/0.19/bevy/sprite/struct.Sprite.html)                     | [`color`](https://docs.rs/bevy/0.19/bevy/sprite/struct.Sprite.html#structfield.color)                                  | [`SpriteColorLens`](https://docs.rs/bevy_tweening/5e3d0c9ad4fe908afeef0656c7e55c67632c8c60/bevy_tweening/lens/struct.SpriteColorLens.html)                 | `bevy_sprite` |
-| [`Node`](https://docs.rs/bevy/0.19/bevy/ui/struct.Node.html)                             | [`position`](https://docs.rs/bevy/0.19/bevy/ui/struct.Node.html)                                                       | [`UiPositionLens`](https://docs.rs/bevy_tweening/5e3d0c9ad4fe908afeef0656c7e55c67632c8c60/bevy_tweening/lens/struct.UiPositionLens.html)                   | `bevy_ui`     |
-| [`BackgroundColor`](https://docs.rs/bevy/0.19/bevy/ui/struct.BackgroundColor.html)       |                                                                                                                          | [`UiBackgroundColorLens`](https://docs.rs/bevy_tweening/5e3d0c9ad4fe908afeef0656c7e55c67632c8c60/bevy_tweening/lens/struct.UiBackgroundColorLens.html)     | `bevy_ui`     |
-| [`TextColor`](https://docs.rs/bevy/0.19/bevy/text/struct.TextColor.html)                 |                                                                                                                          | [`TextColorLens`](https://docs.rs/bevy_tweening/5e3d0c9ad4fe908afeef0656c7e55c67632c8c60/bevy_tweening/lens/struct.TextColorLens.html)                     | `bevy_text`   |
-| [`ColorMaterial`](https://docs.rs/bevy/0.19/bevy/sprite/struct.ColorMaterial.html) | [`color`](https://docs.rs/bevy/0.19/bevy/sprite/struct.ColorMaterial.html#structfield.color) | [`ColorMaterialColorLens`](https://docs.rs/bevy_tweening/5e3d0c9ad4fe908afeef0656c7e55c67632c8c60/bevy_tweening/lens/struct.ColorMaterialColorLens.html) | `bevy_sprite` |
+| --- | --- | --- | --- |
+| [`Transform`](https://docs.rs/bevy/0.20/bevy/transform/components/struct.Transform.html) | [`translation`](https://docs.rs/bevy/0.20/bevy/transform/components/struct.Transform.html#structfield.translation) | [`TransformPositionLens`](https://docs.rs/bevy_tweening/5e3d0c9ad4fe908afeef0656c7e55c67632c8c60/bevy_tweening/lens/struct.TransformPositionLens.html) | (builtin) |
+| | [`rotation`](https://docs.rs/bevy/0.20/bevy/transform/components/struct.Transform.html#structfield.rotation) (`Quat`)¹ | [`TransformRotationLens`](https://docs.rs/bevy_tweening/5e3d0c9ad4fe908afeef0656c7e55c67632c8c60/bevy_tweening/lens/struct.TransformRotationLens.html) | (builtin) |
+| | [`rotation`](https://docs.rs/bevy/0.20/bevy/transform/components/struct.Transform.html#structfield.rotation) (angle)² | [`TransformRotateXLens`](https://docs.rs/bevy_tweening/5e3d0c9ad4fe908afeef0656c7e55c67632c8c60/bevy_tweening/lens/struct.TransformRotateXLens.html) | (builtin) |
+| | [`rotation`](https://docs.rs/bevy/0.20/bevy/transform/components/struct.Transform.html#structfield.rotation) (angle)² | [`TransformRotateYLens`](https://docs.rs/bevy_tweening/5e3d0c9ad4fe908afeef0656c7e55c67632c8c60/bevy_tweening/lens/struct.TransformRotateYLens.html) | (builtin) |
+| | [`rotation`](https://docs.rs/bevy/0.20/bevy/transform/components/struct.Transform.html#structfield.rotation) (angle)² | [`TransformRotateZLens`](https://docs.rs/bevy_tweening/5e3d0c9ad4fe908afeef0656c7e55c67632c8c60/bevy_tweening/lens/struct.TransformRotateZLens.html) | (builtin) |
+| | [`rotation`](https://docs.rs/bevy/0.20/bevy/transform/components/struct.Transform.html#structfield.rotation) (angle)² | [`TransformRotateAxisLens`](https://docs.rs/bevy_tweening/5e3d0c9ad4fe908afeef0656c7e55c67632c8c60/bevy_tweening/lens/struct.TransformRotateAxisLens.html) | (builtin) |
+| | [`scale`](https://docs.rs/bevy/0.20/bevy/transform/components/struct.Transform.html#structfield.scale) | [`TransformScaleLens`](https://docs.rs/bevy_tweening/5e3d0c9ad4fe908afeef0656c7e55c67632c8c60/bevy_tweening/lens/struct.TransformScaleLens.html) | (builtin) |
+| [`Sprite`](https://docs.rs/bevy/0.20/bevy/sprite/struct.Sprite.html) | [`color`](https://docs.rs/bevy/0.20/bevy/sprite/struct.Sprite.html#structfield.color) | [`SpriteColorLens`](https://docs.rs/bevy_tweening/5e3d0c9ad4fe908afeef0656c7e55c67632c8c60/bevy_tweening/lens/struct.SpriteColorLens.html) | `bevy_sprite` |
+| [`Node`](https://docs.rs/bevy/0.20/bevy/ui/struct.Node.html) | [`position`](https://docs.rs/bevy/0.20/bevy/ui/struct.Node.html) | [`UiPositionLens`](https://docs.rs/bevy_tweening/5e3d0c9ad4fe908afeef0656c7e55c67632c8c60/bevy_tweening/lens/struct.UiPositionLens.html) | `bevy_ui` |
+| [`BackgroundColor`](https://docs.rs/bevy/0.20/bevy/ui/struct.BackgroundColor.html) | | [`UiBackgroundColorLens`](https://docs.rs/bevy_tweening/5e3d0c9ad4fe908afeef0656c7e55c67632c8c60/bevy_tweening/lens/struct.UiBackgroundColorLens.html) | `bevy_ui` |
+| [`TextColor`](https://docs.rs/bevy/0.20/bevy/text/struct.TextColor.html) | | [`TextColorLens`](https://docs.rs/bevy_tweening/5e3d0c9ad4fe908afeef0656c7e55c67632c8c60/bevy_tweening/lens/struct.TextColorLens.html) | `bevy_text` |
+| [`ColorMaterial`](https://docs.rs/bevy/0.20/bevy/sprite/struct.ColorMaterial.html) | [`color`](https://docs.rs/bevy/0.20/bevy/sprite/struct.ColorMaterial.html#structfield.color) | [`ColorMaterialColorLens`](https://docs.rs/bevy_tweening/5e3d0c9ad4fe908afeef0656c7e55c67632c8c60/bevy_tweening/lens/struct.ColorMaterialColorLens.html) | `bevy_sprite` |
 
 There are two ways to interpolate rotations. See the [comparison of rotation lenses](https://docs.rs/bevy_tweening/5e3d0c9ad4fe908afeef0656c7e55c67632c8c60/bevy_tweening/lens/index.html#rotations) for details:
 
@@ -271,6 +271,7 @@ Compatibility of `bevy_tweening` versions:
 
 | `bevy_tweening` | `bevy` |
 | :--             | :--    |
+| `0.17`          | `0.20` |
 | `0.16`          | `0.19` |
 | `0.15`          | `0.18` |
 | `0.14`          | `0.17` |

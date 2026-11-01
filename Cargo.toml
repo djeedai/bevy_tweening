@@ -1,6 +1,6 @@
 [package]
 name = "bevy_tweening"
-version = "0.16.0"
+version = "0.17.0"
 authors = [
     "François Mockers <mockersf@gmail.com>",
     "Jerome Humbert <djeedai@gmail.com>",
@@ -8,7 +8,6 @@ authors = [
 edition = "2021"
 description = "Tweening animation plugin for the Bevy game engine"
 repository = "https://github.com/djeedai/bevy_tweening"
-homepage = "https://github.com/djeedai/bevy_tweening"
 documentation = "https://docs.rs/bevy_tweening"
 keywords = ["bevy", "animation", "easing", "tweening"]
 license = "MIT OR Apache-2.0"
@@ -37,6 +36,9 @@ bevy = { version = "0.20", default-features = false, features = [
 thiserror = "2"
 
 [dev-dependencies]
+bevy = { version = "0.20", features = [
+    "reflect_auto_register"
+] }
 bevy-inspector-egui = { version = "0.38", default-features = false, features = [
     "bevy_render",
     "bevy_pbr",
@@ -72,6 +74,7 @@ required-features = [
     "bevy/bevy_winit",
     "bevy/bevy_picking",
     "bevy/bevy_ui_render",
+    "bevy/bevy_ui_widgets",
 ]
 
 [[example]]

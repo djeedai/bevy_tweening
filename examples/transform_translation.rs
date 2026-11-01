@@ -10,7 +10,7 @@ fn main() {
             DefaultPlugins.set(WindowPlugin {
                 primary_window: Some(Window {
                     title: "TransformPositionLens".to_string(),
-                    resolution: bevy::window::WindowResolution::new(1400, 600).into(),
+                    resolution: bevy::window::WindowResolution::new(1400, 600),
                     present_mode: bevy::window::PresentMode::Fifo, // vsync
                     ..default()
                 }),
@@ -43,7 +43,7 @@ impl Default for Options {
 }
 
 fn setup(mut commands: Commands) {
-    commands.spawn(Camera2d::default());
+    commands.spawn(Camera2d);
 
     let size = 25.;
 
