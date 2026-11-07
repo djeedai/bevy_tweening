@@ -141,10 +141,28 @@
 //! Unlike previous versions of 🍃 Bevy Tweening, **you don't need any
 //! particular system setup** aside from adding the [`TweeningPlugin`] to your
 //! [`App`]. In particular, per-component-type and per-asset-type systems are
-//! gone. Instead, the plugin adds a _single_ system executing during the
-//! [`Update`] schedule, which calls [`TweenAnim::step_all()`]. Each
-//! [`TweenAnim`] acts as a controller for one animation, and mutates its
-//! target.
+//! gone. Instead, the plugin adds generic systems which step all animations,
+//! with one system per [clock](#clocks). Each [`TweenAnim`] acts as a controller
+//! for one animation, and mutates its target.
+//!
+//! # Clocks
+//!
+//! Animations are stepped by the generic [`Time`] clock by default, which
+//! is the [`Virtual`] clock by default (since tweens are stepped on the [`Update`] schedule).
+//! Add a [`TweenClock`] component to the entity owning the [`TweenAnim`] to use
+//! another clock. This is useful for example to keep animating a UI while the game is paused:
+//!
+//! ```ignore
+//! commands.spawn((
+//!     Transform::default(),
+//!     TweenAnim::new(...),
+//!     TweenClock::<Real>::default(),
+//! ));
+//! ```
+//!
+//! The [`Virtual`], [`Real`] and [`Fixed`] clocks are always available. Register
+//! custom clocks on the [`App`] e.g
+//! [`app.add_tween_clock::<CustomClock>()`](TweenTimePluginExt::add_tween_clock).
 //!
 //! # Tweenables
 //!
@@ -301,6 +319,7 @@ use bevy::{
     ecs::{
         change_detection::{MaybeLocation, MutUntyped, Tick},
         component::{ComponentId, Components, Mutable},
+        query::QueryFilter,
     },
     platform::collections::HashMap,
     prelude::*,
@@ -311,6 +330,7 @@ use lens::{
 };
 pub use plugin::{AnimationSystem, TweeningPlugin};
 use thiserror::Error;
+pub use time::{TweenClock, TweenTimePluginExt};
 pub use tweenable::{
     BoxedTweenable, CycleCompletedEvent, Delay, IntoBoxedTweenable, Sequence, TotalDuration, Tween,
     TweenState, Tweenable,
@@ -323,6 +343,7 @@ use crate::{
 
 pub mod lens;
 mod plugin;
+mod time;
 mod tweenable;
 
 #[cfg(test)]
@@ -2106,6 +2127,9 @@ impl TweenAnim {
     /// Returns the number of [`TweenAnim`] component found and stepped, which
     /// is always less than or equal to the input `anims` slice length.
     ///
+    /// All animations are stepped by the same `delta_time`, regardless of any
+    /// [`TweenClock`] they have.
+    ///
     /// [`step_all()`]: Self::step_all
     pub fn step_many(world: &mut World, delta_time: Duration, anims: &[Entity]) -> usize {
         let mut targets = vec![];
@@ -2154,9 +2178,18 @@ impl TweenAnim {
     /// time may be useful to force the current animation state to be
     /// applied to a target, in case you made change which do not
     /// automatically do so (for example, retargeting an animation).
+    ///
+    /// This steps all animations by the same `delta_time`, regardless of any
+    /// [`TweenClock`] they have.
     pub fn step_all(world: &mut World, delta_time: Duration) {
+        Self::step_filtered::<()>(world, delta_time);
+    }
+
+    /// Step the animations selected by a query filter `F`.
+    pub(crate) fn step_filtered<F: QueryFilter>(world: &mut World, delta_time: Duration) {
         let targets = world.resource_scope(|world, mut resolver: Mut<TweenResolver>| {
-            let mut q_anims = world.query::<(Entity, &TweenAnim, Option<&AnimTarget>)>();
+            let mut q_anims =
+                world.query_filtered::<(Entity, &TweenAnim, Option<&AnimTarget>), F>();
             q_anims
                 .iter(world)
                 .filter_map(|(entity, anim, maybe_target)| {
